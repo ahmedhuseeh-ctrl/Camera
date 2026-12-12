@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Front Camera Capture</title>
+</head>
+<body>
+  <h3>Front Camera</h3>
+  <video id="video" autoplay playsinline muted style="max-width: 100%;"></video>
+  <br />
+  <button id="snap" type="button">Capture Photo</button>
+  <p id="status">Allow camera permission to start.</p>
+  <canvas id="canvas" style="display: none;"></canvas>
+  <img id="photo" alt="Captured photo" style="max-width: 100%; display: none;" />
+
+  <script>
+    const video = document.getElementById("video");
+    const snapBtn = document.getElementById("snap");
+    const canvas = document.getElementById("canvas");
+    const photo = document.getElementById("photo");
+    const statusEl = document.getElementById("status");
+
+    async function startFrontCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Camera API is not supported in this browser.";
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "user" } },
+          audio: false
+        });
+        video.srcObject = stream;
+        statusEl.textContent = "Front camera ready.";
+      } catch (err) {
+        statusEl.textContent = "Camera permission denied or error: " + err.message;
+      }
+    }
+
+    snapBtn.addEventListener("click", () => {
+      if (!video.videoWidth || !video.videoHeight) {
+        statusEl.textContent = "Camera stream is not ready yet.";
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      photo.src = dataUrl;
+      photo.style.display = "block";
+      statusEl.textContent = "Photo captured.";
+    });
+
+    startFrontCamera();
+  </script>
+</body>
+</html>
